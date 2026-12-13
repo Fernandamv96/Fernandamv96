@@ -216,7 +216,7 @@ Wiki educativa sobre SQLi, con simulación segura de *payloads* y guía de preve
 
 <div align="center">
 
-[![Trofeos de GitHub](https://github-profile-trophy.vercel.app/?username=Fernandamv96&theme=radical&no-frame=true&row=1&column=6)](https://github.com/Fernandamv96)
+[![Trofeos de GitHub](https://raw.githubusercontent.com/Fernandamv96/Fernandamv96/output/trophy.svg)](https://github.com/Fernandamv96)
 
 </div>
 
@@ -226,7 +226,7 @@ Wiki educativa sobre SQLi, con simulación segura de *payloads* y guía de preve
 
 <div align="center">
 
-[![Gráfico de actividad](https://github-readme-activity-graph.vercel.app/graph?username=Fernandamv96&theme=dracula&hide_border=true&bg_color=0d1117&color=BD93F9&line=ff79c6&point=ff2d78)](https://github.com/ashutosh00710/github-readme-activity-graph)
+[![Gráfico de actividad](https://raw.githubusercontent.com/Fernandamv96/Fernandamv96/output/activity.svg)](https://github.com/ashutosh00710/github-readme-activity-graph) 
 
 </div>
 
