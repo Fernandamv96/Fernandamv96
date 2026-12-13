@@ -15,11 +15,14 @@ jobs:
       - name: Checkout main
         uses: actions/checkout@v4
 
+      - name: Preparar carpeta de salida
+        run: mkdir -p gen
+
       - name: Generar trofeos
         uses: ryo-ma/github-profile-trophy@master
         with:
           username: Fernandamv96
-          output_path: trophy.svg
+          output_path: gen/trophy.svg
           token: ${{ secrets.TROPHY_TOKEN }}
           theme: radical
 
@@ -52,7 +55,7 @@ jobs:
                  f'<text x="{pad}" y="22" fill="#bd93f9" font-family="monospace" font-size="14">contribuciones ultimos 12 meses - total {sum(counts)}</text>'
                  f'<polyline fill="none" stroke="#ff79c6" stroke-width="2" points="{" ".join(pts)}"/>'
                  f'</svg>')
-          open("activity.svg", "w").write(svg)
+          open("gen/activity.svg", "w").write(svg)
           PY
 
       - name: Checkout rama output
@@ -63,7 +66,7 @@ jobs:
 
       - name: Copiar y publicar en output
         run: |
-          cp trophy.svg activity.svg out/
+          cp gen/trophy.svg gen/activity.svg out/
           cd out
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
