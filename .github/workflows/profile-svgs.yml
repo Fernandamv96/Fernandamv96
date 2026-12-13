@@ -1,0 +1,76 @@
+name: Generar SVGs del perfil
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Generar trofeos
+        uses: ryo-ma/github-profile-trophy@master
+        with:
+          username: Fernandamv96
+          output_path: trophy.svg
+          token: ${{ secrets.TROPHY_TOKEN }}
+          theme: radical
+
+      - name: Generar gráfico de actividad
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, datetime
+          user = "Fernandamv96"
+          token = os.environ["GITHUB_TOKEN"]
+          to = datetime.datetime.utcnow()
+          frm = to - datetime.timedelta(days=365)
+          q = "query($u:String!,$f:DateTime!,$t:DateTime!){user(login:$u){contributionsCollection(from:$f,to:$t){contributionCalendar{weeks{contributionDays{contributionCount}}}}}}"
+          body = json.dumps({"query": q, "variables": {"u": user, "f": frm.isoformat() + "Z", "t": to.isoformat() + "Z"}}).encode()
+          req = urllib.request.Request("https://api.github.com/graphql", data=body, headers={"Authorization": "bearer " + token, "Content-Type": "application/json"})
+          data = json.load(urllib.request.urlopen(req))
+          weeks = data["data"]["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]
+          counts = [d["contributionCount"] for w in weeks for d in w["contributionDays"]]
+          W, H, pad = 900, 200, 30
+          mx = max(counts) or 1
+          n = len(counts)
+          pts = []
+          for i, c in enumerate(counts):
+              x = pad + i * (W - 2 * pad) / (n - 1)
+              y = H - pad - c / mx * (H - 2 * pad)
+              pts.append(f"{x:.1f},{y:.1f}")
+          svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
+                 f'<rect width="100%" height="100%" rx="10" fill="#0d1117"/>'
+                 f'<text x="{pad}" y="22" fill="#bd93f9" font-family="monospace" font-size="14">contribuciones ultimos 12 meses - total {sum(counts)}</text>'
+                 f'<polyline fill="none" stroke="#ff79c6" stroke-width="2" points="{" ".join(pts)}"/>'
+                 f'</svg>')
+          open("activity.svg", "w").write(svg)
+          PY
+
+      - name: Checkout rama output
+        uses: actions/checkout@v4
+        with:
+          ref: output
+          path: out
+
+      - name: Copiar y publicar en output
+        run: |
+          cp trophy.svg activity.svg out/
+          cd out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add trophy.svg activity.svg
+          if git diff --cached --quiet; then
+            echo "Sin cambios"
+          else
+            git commit -m "chore: actualizar trofeos y grafico de actividad"
+            git push
+          fi
